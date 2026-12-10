@@ -60,9 +60,13 @@ st.markdown(
 @st.cache_resource
 def load_agent() -> MetricForgeAgent:
     base_dir = os.path.dirname(__file__)
+    db_path = os.path.join(base_dir, "data", "metricforge.duckdb")
+    if not os.path.exists(db_path):
+        from setup_warehouse import build_warehouse
+        build_warehouse()
     return MetricForgeAgent(
         yaml_path=os.path.join(base_dir, "semantic", "metrics.yaml"),
-        db_path=os.path.join(base_dir, "data", "metricforge.duckdb"),
+        db_path=db_path,
     )
 
 
