@@ -1,0 +1,56 @@
+version: "2.4.1"
+domain: "Amazon Ads Marketing Finance"
+
+roles:
+  finance:
+    label: "Finance Partner (GAAP / Accrual)"
+    revenue_column: "accrual_recognized_rev"
+    description: "Uses GAAP accrual revenue after deducting estimated customer returns."
+  marketing:
+    label: "Marketing Manager (Real-Time Attributed)"
+    revenue_column: "attributed_rev"
+    description: "Uses real-time attributed campaign revenue for live optimization."
+
+dimensions:
+  channel_name:
+    table: "c"
+    description: "Advertising channel (Search, Video, Sponsored Products)"
+  region:
+    table: "c"
+    description: "Geographic market (US, EU, IN, JP)"
+  campaign_name:
+    table: "c"
+    description: "Specific ad campaign identifier"
+  fiscal_quarter:
+    table: "d"
+    description: "Fiscal quarter (e.g., Q4-2026)"
+  fiscal_month:
+    table: "d"
+    description: "Fiscal month (e.g., 2026-11)"
+
+metrics:
+  Net_ROAS:
+    description: "Net Return on Ad Spend after IVT credit deductions"
+    role_dependent: true
+    formula_template: "ROUND(fa.total_rev / NULLIF(fa.total_net_spend, 0), 2)"
+    unit: "x"
+  Budget_Pacing_Pct:
+    description: "Percentage of allocated period budget spent"
+    role_dependent: false
+    formula_template: "ROUND((fa.total_net_spend / NULLIF(ba.period_budget, 0)) * 100, 1)"
+    unit: "%"
+  CPA_Blended:
+    description: "Blended Cost Per Acquisition across conversions"
+    role_dependent: false
+    formula_template: "ROUND(fa.total_net_spend / NULLIF(fa.total_conversions, 0), 2)"
+    unit: "USD"
+  Ad_Spend_Net:
+    description: "Net ad spend after invalid traffic (IVT) credits"
+    role_dependent: false
+    formula_template: "ROUND(fa.total_net_spend, 2)"
+    unit: "USD"
+  Attributed_Conversions:
+    description: "Total customer conversions attributed to ads"
+    role_dependent: false
+    formula_template: "fa.total_conversions"
+    unit: "count"
